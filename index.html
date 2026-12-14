@@ -438,6 +438,7 @@ async function start(session){S.user=session?.user||null;showApp(!!S.user);if(S.
 $('lform').onsubmit=async e=>{e.preventDefault();$('lmsg').textContent='登入中…';const {data,error}=await sb.auth.signInWithPassword({email:$('lemail').value.trim(),password:$('lpass').value});if(error){$('lmsg').textContent='登入失敗：請確認 Email 和密碼';return}$('lmsg').textContent='';start(data.session)};
 $('lsign').onclick=async()=>{const email=$('lemail').value.trim(),password=$('lpass').value;if(!email||password.length<6){$('lmsg').textContent='請填 Email 和至少 6 碼的密碼';return}const {data,error}=await sb.auth.signUp({email,password});if(error){$('lmsg').textContent='建立失敗：'+error.message;return}if(data.session)start(data.session);else $('lmsg').textContent='帳號已建立，請到信箱點確認連結後再登入。'};
 $('logout').onclick=async()=>{await sb.auth.signOut();S.user=null;S.days={};showApp(false)};
+if(sb){const g=document.createElement('button');g.type='button';g.textContent='用 Google 登入';g.onclick=async()=>{$('lmsg').textContent='前往 Google…';const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)$('lmsg').textContent='Google 登入失敗：'+error.message};$('lmsg').before(g)}
 if(!sb){document.body.innerHTML='<p style="padding:24px">設定檔 config.js 還沒填好 Supabase 網址與金鑰。</p>'}
 else sb.auth.getSession().then(({data})=>start(data.session));
 }
